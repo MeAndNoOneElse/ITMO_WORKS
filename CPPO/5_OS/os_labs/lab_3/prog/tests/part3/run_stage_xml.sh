@@ -1,5 +1,4 @@
 #!/bin/sh
-# Этап 8 без Python: xml_loader + отправка XML-пакетов.
 # Логи выводятся на консоль.
 #   sudo tests/part3/run_stage_xml.sh
 set -u
