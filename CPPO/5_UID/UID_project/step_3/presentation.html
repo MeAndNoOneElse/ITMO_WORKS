@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Этап 3 — Информационная архитектура «Сбор»</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #0E1322; color: #EDF0FA; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  .deck { position: relative; width: 100vw; height: 100vh; }
+  .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 30px 40px; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity .5s ease, transform .5s ease; background: #171E35; }
+  .slide.active { opacity: 1; pointer-events: auto; }
+  .slide.prev { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+  .slide.next { transform: translateX(100%); opacity: 0; pointer-events: none; }
+
+  .h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; color: #EDF0FA; line-height: 1.15; }
+  .sub { font-size: 1rem; color: #A0A9C8; margin-bottom: 20px; line-height: 1.5; }
+
+  /* ---------- Слайд 1: интерфейсные сущности ---------- */
+  .group-title { font-size: 1rem; font-weight: 800; color: #EDF0FA; margin: 20px 0 10px; padding-left: 8px; border-left: 4px solid #FF8168; }
+  .group-title.blue { border-left-color: #7FA8FF; color: #7FA8FF; }
+
+  /* Экраны — 2 в ряд */
+  .ent-grid-screens { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+  /* Вкладки — 3 в ряд */
+  .ent-grid-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  .ent.screen { background: #1E2740; border: 1.5px solid #7FA8FF; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .ent.screen:hover { border-color: #9FBAFF; }
+  .ent.screen h3 { font-size: 0.95rem; color: #7FA8FF; margin-bottom: 1px; }
+  .ent.screen p { font-size: 0.75rem; color: #A0A9C8; line-height: 1.35; margin: 0; }
+  .ent.screen b { color: #EDF0FA; }
+  .ent.screen .tag { display: inline-block; background: #7FA8FF; color: #0E1322; border-radius: 6px; padding: 1px 6px; font-size: 0.65rem; font-weight: 800; margin-bottom: 4px; }
+
+  .ent.tab { background: #2A242D; border: 1.5px solid #FF8168; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .ent.tab:hover { border-color: #FF9E82; }
+  .ent.tab h3 { font-size: 0.95rem; color: #FF8168; margin-bottom: 1px; }
+  .ent.tab p { font-size: 0.75rem; color: #A0A9C8; line-height: 1.35; margin: 0; }
+  .ent.tab b { color: #EDF0FA; }
+  .ent.tab .tag { display: inline-block; background: #FF8168; color: #0E1322; border-radius: 6px; padding: 1px 6px; font-size: 0.65rem; font-weight: 800; margin-bottom: 4px; }
+
+  /* ---------- Слайды 2-4: изображения ---------- */
+  .image-slide { padding: 0; }
+  .image-slide h2 { font-size: 1.9rem; font-weight: 800; color: #EDF0FA; margin-bottom: 6px; text-align: center; }
+  .image-slide .sub { text-align: center; margin-bottom: 12px; }
+  .image-wrap { flex: 1; display: flex; align-items: center; justify-content: center; background: #212A47; border-radius: 16px; border: 1px solid #2B3556; overflow: hidden; margin-bottom: 10px; }
+  .image-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .image-note { font-size: 0.8rem; color: #A0A9C8; text-align: center; line-height: 1.4; }
+  .image-note b { color: #FF8168; }
+
+  /* ---------- Навигация ---------- */
+  .bottom-nav { position: absolute; bottom: 30px; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; z-index: 50; }
+  .ctrl { width: 60px; height: 60px; border-radius: 50%; border: 2px solid #2B3556; background: #212A47; color: #EDF0FA; font-size: 1.6rem; cursor: pointer; display: grid; place-items: center; transition: all .2s; flex: 0 0 auto; }
+  .ctrl:hover { background: #2B3556; border-color: #7FA8FF; color: #FF8168; }
+  .nav-dots { display: flex; gap: 12px; align-items: center; flex: 1 1 auto; justify-content: center; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; background: #2B3556; border: 2px solid #2B3556; cursor: pointer; transition: all .2s; }
+  .dot.active { background: #FF8168; border-color: #FF8168; }
+  .dot:hover { background: #3A4567; }
+  .counter { font-size: 1rem; color: #5C6688; flex: 0 0 auto; text-align: right; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ================= СЛАЙД 1: Интерфейсные сущности ================= -->
+<div class="slide active" id="s1">
+  <div class="h1">Интерфейсные сущности<br>и их свойства</div>
+  <div class="sub">Экраны приложения и вкладки внутри встречи — визуально различаются</div>
+
+  <div class="group-title blue">Экраны (основные разделы приложения)</div>
+  <div class="ent-grid-screens">
+    <div class="ent screen">
+      <span class="tag">ЭКРАН</span>
+      <h3>1. Главная (дом)</h3>
+      <p><b>Приветствие</b> — время суток и имя</p>
+      <p><b>Ближайшая встреча</b> — дата, место, прогресс пинов</p>
+      <p><b>Требуется от вас</b> — опросы и чек-листы</p>
+      <p><b>Приглашения и уведомления</b></p>
+    </div>
+    <div class="ent screen">
+      <span class="tag">ЭКРАН</span>
+      <h3>2. Встречи (список)</h3>
+      <p><b>Поиск</b> по названию</p>
+      <p><b>Фильтры</b> — текущие / завершённые</p>
+      <p><b>Карточки встреч</b> — название, тип, статус</p>
+      <p><b>Кнопка «Создать встречу»</b></p>
+    </div>
+    <div class="ent screen">
+      <span class="tag">ЭКРАН</span>
+      <h3>3. Друзья</h3>
+      <p><b>Список друзей</b> — имя, ник, группы</p>
+      <p><b>Группы друзей</b> — массовые приглашения</p>
+      <p><b>Найти и пригласить</b> — по имени/телефону</p>
+    </div>
+    <div class="ent screen">
+      <span class="tag">ЭКРАН</span>
+      <h3>4. Профиль</h3>
+      <p><b>Данные профиля</b> — имя, ник, телефон, цвет</p>
+      <p><b>Настройки</b> — уведомления, вид, приватность</p>
+      <p><b>Помощь и о сервисе</b></p>
+      <p><b>Выйти из аккаунта</b></p>
+    </div>
+  </div>
+
+  <div class="group-title">Вкладки внутри встречи</div>
+  <div class="ent-grid-tabs">
+    <div class="ent tab">
+      <span class="tag">ВКЛАДКА</span>
+      <h3>1. Главное</h3>
+      <p><b>Сводка «что я пропустил»</b> — сообщения, решения, пины</p>
+      <p><b>Что решено</b> — прогресс пинов</p>
+      <p><b>Открытые вопросы</b> — опросы и чек-листы</p>
+      <p><b>Закрепить новое</b> — место, время, опрос, чек-лист, итог</p>
+    </div>
+    <div class="ent tab">
+      <span class="tag">ВКЛАДКА</span>
+      <h3>2. Чат</h3>
+      <p><b>Лента сообщений</b> — текст, голос, фото, файл, кружок</p>
+      <p><b>Реакции</b> — эмодзи под сообщением</p>
+      <p><b>Ответ на сообщение</b> — цитата + ответ</p>
+      <p><b>Панель ввода</b> — текст, вложения, голосовая запись</p>
+    </div>
+    <div class="ent tab">
+      <span class="tag">ВКЛАДКА</span>
+      <h3>3. Закреплённое</h3>
+      <p><b>Пины по типам</b> — место, время, опрос, чек-лист, итог</p>
+      <p><b>Фильтры</b> — по типу и по статусу</p>
+      <p><b>Карточки пинов</b> — заголовок, статус, автор, дата</p>
+      <p><b>Открыть пин</b> — детали и история изменений</p>
+    </div>
+    <div class="ent tab">
+      <span class="tag">ВКЛАДКА</span>
+      <h3>4. Итоги</h3>
+      <p><b>Фото встречи</b> — галерея</p>
+      <p><b>Файлы</b> — прикреплённые документы</p>
+      <p><b>Итоговый текст</b> — как прошла встреча</p>
+      <p><b>Добавить итог</b> — пин типа «Итог»</p>
+    </div>
+    <div class="ent tab">
+      <span class="tag">ВКЛАДКА</span>
+      <h3>5. Участники</h3>
+      <p><b>Список участников</b> — имя, роль, статус</p>
+      <p><b>Ссылка-приглашение</b> — копирование ссылки</p>
+      <p><b>Пригласить друзей</b> — из списка или группы</p>
+      <p><b>Повторить сбор / Покинуть сбор</b></p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= СЛАЙД 2: Изображение 1 ================= -->
+<div class="slide image-slide" id="s2">
+  <h2>Схема навигации 1 из 4</h2>
+  <div class="sub">Страницы входа</div>
+  <div class="image-wrap">
+    <img src="1.png" alt="Схема навигации 1">
+  </div>
+  <div class="image-note">Изображение 1 из набора схем навигации «Сбор»</div>
+</div>
+
+<!-- ================= СЛАЙД 3: Изображение 2 ================= -->
+<div class="slide image-slide" id="s3">
+  <h2>Схема навигации 2 из 4</h2>
+  <div class="sub">Внутри встречи</div>
+  <div class="image-wrap">
+    <img src="2.png" alt="Схема навигации 2">
+  </div>
+  <div class="image-note">Изображение 2 из набора схем навигации «Сбор»</div>
+</div>
+
+<!-- ================= СЛАЙД 4: Изображение 4 ================= -->
+<div class="slide image-slide" id="s4">
+  <h2>Схема навигации 3 из 3</h2>
+  <div class="sub">Содержимое пинов</div>
+  <div class="image-wrap">
+    <img src="4.png" alt="Схема навигации 3">
+  </div>
+  <div class="image-note">Изображение 4 из набора схем навигации «Сбор»</div>
+</div>
+
+<!-- Навигация -->
+<div class="bottom-nav">
+  <button class="ctrl prev" id="prev">&#9664;</button>
+  <div class="nav-dots" id="nav"></div>
+  <div class="counter" id="counter">1 / 4</div>
+  <button class="ctrl next" id="next">&#9654;</button>
+</div>
+
+<script>
+const total = 4;
+let current = 1;
+const slides = document.querySelectorAll('.slide');
+const nav = document.getElementById('nav');
+const counter = document.getElementById('counter');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+
+for (let i = 1; i <= total; i++) {
+  const d = document.createElement('button');
+  d.className = 'dot' + (i === 1 ? ' active' : '');
+  d.dataset.slide = i;
+  d.addEventListener('click', () => goTo(i));
+  nav.appendChild(d);
+}
+const dots = document.querySelectorAll('.dot');
+
+function goTo(n) {
+  if (n < 1 || n > total) return;
+  current = n;
+  slides.forEach((s, i) => {
+    s.classList.remove('active', 'prev', 'next');
+    if (i + 1 < n) s.classList.add('prev');
+    else if (i + 1 > n) s.classList.add('next');
+    else s.classList.add('active');
+  });
+  dots.forEach((d, i) => d.classList.toggle('active', i + 1 === n));
+  counter.textContent = n + ' / ' + total;
+}
+
+prevBtn.addEventListener('click', () => goTo(current - 1));
+nextBtn.addEventListener('click', () => goTo(current + 1));
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') goTo(current - 1);
+  else if (e.key >= '1' && e.key <= '9') goTo(parseInt(e.key));
+});
+
+goTo(1);
+</script>
+</body>
+</html>
