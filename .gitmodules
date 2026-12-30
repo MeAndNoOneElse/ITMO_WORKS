@@ -7,3 +7,9 @@
 [submodule "CPPO/5_IS/Is_labs/lab_1"]
 	path = CPPO/5_IS/Is_labs/lab_1
 	url = git@github.com:MeAndNoOneElse/IS_lab_1.git
+[submodule "CPPO/5_IS/Is_labs/lab_2"]
+	path = CPPO/5_IS/Is_labs/lab_2
+	url = https://github.com/MeAndNoOneElse/IS_Lab_2.git
+[submodule "CPPO/5_IS/Is_labs/lab_3"]
+	path = CPPO/5_IS/Is_labs/lab_3
+	url = https://github.com/MeAndNoOneElse/IS_Lab_3.git
